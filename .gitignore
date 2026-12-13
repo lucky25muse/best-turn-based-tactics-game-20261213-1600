@@ -2,3 +2,6 @@ out/
 node_modules/
 cdp_prof_*/
 *.log
+_bundle.tar.gz
+*.tar.gz
+*.bundle

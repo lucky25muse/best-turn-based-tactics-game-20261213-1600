@@ -161,12 +161,20 @@ export function canMoveTo(b, unit, c, r) {
   return seen.has(key(c, r));
 }
 
-// Compute damage after the defender's armour and any cover it stands in. Flanking is not modelled;
-// cover is the tactical lever. Always at least 1.
+// Count the living allies of `attacker` (other than itself) standing adjacent (distance 1) to
+// `target` — the pincer that sets up a flanking strike.
+export function flankingAllies(b, attacker, target) {
+  return allies(b).filter((a) => a.id !== attacker.id && manhattan(a, target) === 1).length;
+}
+
+// Compute damage after the defender's armour and any cover it stands in. A melee attacker with
+// another ally adjacent to the same target strikes a flank for +2; flanking is the reward for
+// surrounding a foe with two soldiers. Always at least 1.
 export function damageAgainst(b, attacker, target) {
   let mitigation = target.armor;
   if (terrainAt(b, target.col, target.row) === TERRAIN.cover) mitigation += 2;
-  return Math.max(1, attacker.atk - mitigation);
+  const flank = attacker.range === 1 && flankingAllies(b, attacker, target) > 0 ? 2 : 0;
+  return Math.max(1, attacker.atk + flank - mitigation);
 }
 
 export function inAttackRange(b, attacker, target) {
@@ -196,7 +204,8 @@ export function performAttack(b, attacker, target) {
     killed = true;
   }
   const verb = attacker.range > 1 ? 'shoots' : 'strikes';
-  b.message = `${attacker.name} ${verb} ${target.name} for ${dmg}${killed ? ' — down!' : '.'}`;
+  const flanked = attacker.range === 1 && flankingAllies(b, attacker, target) > 0;
+  b.message = `${attacker.name} ${verb} ${target.name} for ${dmg}${flanked ? ' — flanking!' : ''}${killed ? ' Down!' : '.'}`;
   checkEnd(b);
   return { dmg, killed };
 }
