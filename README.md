@@ -1,5 +1,11 @@
 # Ironvigil — Hold the Pass
 
+[![make.fun · best-turn-based-tactics-game-20261213-1600](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
+[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/lucky25muse/best-turn-based-tactics-game-20261213-1600/rank.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
+[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/lucky25muse/best-turn-based-tactics-game-20261213-1600/reward.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
+
+An entry for the [make.fun](https://make.fun) bounty *Make the best turn-based tactics game*.
+
 A turn-based tactics skirmish that runs entirely in the browser (a `game/` folder of plain HTML, CSS
 and ES modules, no libraries, no network). You command a three-soldier squad — a **Vanguard**, a
 **Ranger** and a **Warden** — holding a narrow pass against a squad of Brutes, Archers and a Captain.
