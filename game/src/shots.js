@@ -1,7 +1,7 @@
-// The screenshot scenes behind ?shot=cover|battle|strike|victory. Each builds a fresh, seeded
-// battle and shapes it into the exact moment the shot should show — a squad poised to advance, a
-// vanguard mid-strike, a won field — so the same seed always renders the same frame. The scenes take
-// no random draws of their own beyond the seed, which is what makes the captures repeatable.
+// The screenshot scenes behind ?shot=advance|strike|heal|victory. Each builds a fresh, seeded battle
+// and shapes it into one beat of a single playable match — the squad poised to advance, a vanguard's
+// strike landing, the warden mending the line, the held pass — so the four frames read as one fight.
+// A scene takes no random draws of its own beyond the seed; that is what makes each capture repeatable.
 import { createBattle, reachable, attackableUnits, healableUnits, key, unitById } from './battle.js';
 
 function findBy(b, team, cls) {
@@ -29,8 +29,16 @@ function highlightsFor(b, u) {
   return hl;
 }
 
+// A shared enemy line so every frame shows the same three foes in the same places.
+function enemyLine(b) {
+  const brute = setPos(b, 'enemy', 'brute', 6, 2);
+  setPos(b, 'enemy', 'archer', 6, 3);
+  setPos(b, 'enemy', 'captain', 7, 2);
+  return brute;
+}
+
 export function stageShot(name, seed) {
-  if (!name || name === 'cover' || name === 'title') {
+  if (name === 'title' || name === 'cover') {
     return { screen: 'title', battle: createBattle(seed) };
   }
 
@@ -46,6 +54,7 @@ export function stageShot(name, seed) {
   }
 
   if (name === 'strike') {
+    // Beat 2: the vanguard has closed and struck the brute; the damage number is still hanging.
     const b = createBattle(seed + 1);
     b.round = 3;
     b.phase = 'player';
@@ -55,20 +64,43 @@ export function stageShot(name, seed) {
     const brute = setPos(b, 'enemy', 'brute', 4, 2);
     setPos(b, 'enemy', 'archer', 6, 3);
     setPos(b, 'enemy', 'captain', 7, 2);
-    if (brute) { brute.hp = Math.round(brute.maxHp * 0.45); brute.flash = 0.2; }
-    if (van) { van.hasMoved = true; van.swing = 0.2; }
-    if (brute) b.selectedId = null;
-    // no unit selected: this frame reads as the instant of impact
+    if (brute) { brute.hp = Math.max(1, brute.maxHp - 8); brute.flash = 0.35; }
+    if (van) { van.hasMoved = true; van.hasActed = true; van.swing = 0.35; }
+    b.selectedId = null;
     return {
       screen: 'battle',
       battle: b,
-      highlights: { attack: new Set(['4,2']) },
-      selected: van,
-      message: 'Vanguard strikes the Brute — cover is what keeps you alive.',
+      highlights: {},
+      selected: null,
+      floats: brute ? [{ col: brute.col, row: brute.row, text: '-8', color: '#ffb4a8' }] : [],
+      message: 'Vanguard strikes the Brute for 8 — hold the choke, one foe at a time.',
     };
   }
 
-  // 'battle' (default): the opening clash, vanguard selected, move range shining.
+  if (name === 'heal') {
+    // Beat 3: the warden has moved up beside the wounded vanguard and mends him.
+    const b = createBattle(seed + 2);
+    b.round = 4;
+    b.phase = 'player';
+    const van = setPos(b, 'ally', 'vanguard', 3, 2);
+    setPos(b, 'ally', 'ranger', 2, 3);
+    const warden = setPos(b, 'ally', 'warden', 3, 3);
+    if (van) { van.hp = 14; van.hasMoved = true; van.hasActed = true; }
+    if (warden) { warden.hasMoved = true; warden.hasActed = false; }
+    const brute = enemyLine(b);
+    if (brute) brute.hp = Math.max(1, brute.maxHp - 8);
+    b.selectedId = warden ? warden.id : null;
+    return {
+      screen: 'battle',
+      battle: b,
+      highlights: van ? { heal: new Set([key(van.col, van.row)]) } : {},
+      selected: warden,
+      floats: van ? [{ col: van.col, row: van.row, text: '+8', color: '#9ff0c9' }] : [],
+      message: 'Warden mends the Vanguard for 8 — the line stands another round.',
+    };
+  }
+
+  // 'advance' (default): beat 1 — the vanguard is selected with its move range shining, the wall ahead.
   const b = createBattle(seed);
   b.round = 2;
   b.phase = 'player';
@@ -76,11 +108,9 @@ export function stageShot(name, seed) {
   setPos(b, 'ally', 'ranger', 1, 3);
   const warden = setPos(b, 'ally', 'warden', 2, 4);
   if (warden) warden.hp = Math.round(warden.maxHp * 0.7);
-  setPos(b, 'enemy', 'brute', 6, 2);
-  setPos(b, 'enemy', 'archer', 6, 3);
-  setPos(b, 'enemy', 'captain', 7, 2);
+  enemyLine(b);
   if (van) b.selectedId = van.id;
   const hl = van ? highlightsFor(b, van) : {};
-  b.message = 'Vanguard ready — click a blue tile to advance, then strike.';
+  b.message = 'Round 2 — click a blue tile to advance to the wall, then strike.';
   return { screen: 'battle', battle: b, highlights: hl, selected: van, message: b.message };
 }

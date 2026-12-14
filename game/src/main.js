@@ -2,9 +2,9 @@
 // battle, and the end. Actions resolve on click or key, not per frame, so the loop only repaints (for
 // the pulsing prompt and the hit flashes).
 //
-// ?seed=N fixes the battlefield. ?shot=cover|battle|strike|victory (with &seed=N) stages a
-// deterministic scene instead of playing, paints it twice and sets window.__shotReady for the
-// screenshotter.
+// ?seed=N fixes the battlefield. ?shot=advance|strike|heal|victory (with &seed=N) stages a
+// deterministic beat of the match instead of playing, paints it twice and sets window.__shotReady
+// for the screenshotter.
 import { BOARD, GRID, LAYOUT } from './config.js';
 import {
   createBattle, selectedUnit, unitAt, unitById, allies, enemies,

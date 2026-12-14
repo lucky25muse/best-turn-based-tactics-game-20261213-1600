@@ -254,6 +254,26 @@ function drawUnit(ctx, unit, opts = {}) {
   ctx.fill();
 }
 
+// Combat feedback: a damage or mend number hanging over the tile it landed on, so a still frame
+// shows what just happened, not only the result. Outline so it reads over any terrain or token.
+function drawFloats(ctx, floats) {
+  for (const f of floats || []) {
+    const rect = tileRect(f.col, f.row);
+    const x = rect.cx;
+    const y = rect.cy - GRID.tile * 0.62;
+    ctx.save();
+    ctx.font = `800 26px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = 'rgba(8,12,18,0.9)';
+    ctx.strokeText(f.text, x, y);
+    ctx.fillStyle = f.color || PALETTE.text;
+    ctx.fillText(f.text, x, y);
+    ctx.restore();
+  }
+}
+
 function drawBackground(ctx) {
   const g = ctx.createLinearGradient(0, 0, 0, FIELD.height);
   g.addColorStop(0, PALETTE.bg2);
@@ -518,6 +538,7 @@ export function createRenderer(canvas) {
     for (const u of ordered) {
       drawUnit(ctx, u, { selected: u.id === b.selectedId, spent: u.hasActed });
     }
+    drawFloats(ctx, viewData.floats);
     drawTopBar.call(self, b);
     drawHud.call(self, b, viewData);
   }
